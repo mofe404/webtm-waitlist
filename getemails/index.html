@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Export Waitlist Emails</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0a0a0a;
+            color: #fff;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #888;
+            margin-bottom: 32px;
+        }
+
+        .stats {
+            display: flex;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .stat {
+            background: #111;
+            border: 1px solid #222;
+            border-radius: 8px;
+            padding: 16px 24px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 600;
+            color: #F5332C;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #888;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #F5332C;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #ff4a43;
+        }
+
+        .btn-secondary {
+            background: #222;
+            color: white;
+            border: 1px solid #333;
+        }
+
+        .btn-secondary:hover {
+            background: #333;
+        }
+
+        .email-list {
+            background: #111;
+            border: 1px solid #222;
+            border-radius: 8px;
+            padding: 20px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .email-list pre {
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 13px;
+            line-height: 1.8;
+            color: #ccc;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .loading {
+            color: #888;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .error {
+            color: #F5332C;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .success-msg {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid #22c55e;
+            color: #22c55e;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            display: none;
+        }
+
+        /* Login Screen Styles */
+        .login-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 80vh;
+            text-align: center;
+        }
+
+        .login-box {
+            background: #111;
+            border: 1px solid #222;
+            border-radius: 16px;
+            padding: 48px 40px;
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .login-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .login-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .login-subtitle {
+            color: #888;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        .password-input {
+            width: 100%;
+            padding: 14px 16px;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 16px;
+            margin-bottom: 16px;
+            text-align: center;
+            letter-spacing: 2px;
+        }
+
+        .password-input:focus {
+            outline: none;
+            border-color: #F5332C;
+        }
+
+        .password-input::placeholder {
+            letter-spacing: normal;
+            color: #666;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background: #F5332C;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .login-btn:hover {
+            background: #ff4a43;
+        }
+
+        .login-error {
+            color: #F5332C;
+            font-size: 14px;
+            margin-top: 16px;
+            display: none;
+        }
+
+        .admin-content {
+            display: none;
+        }
+
+        .logout-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 8px 16px;
+            background: transparent;
+            border: 1px solid #333;
+            color: #888;
+            font-size: 12px;
+            border-radius: 6px;
+        }
+
+        .logout-btn:hover {
+            border-color: #F5332C;
+            color: #F5332C;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Login Screen -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-box">
+            <div class="login-icon">🔐</div>
+            <h2 class="login-title">Admin Access</h2>
+            <p class="login-subtitle">Enter password to view subscriber emails</p>
+            <form id="loginForm">
+                <input type="password" id="passwordInput" class="password-input" placeholder="Enter password"
+                    autocomplete="off" required>
+                <button type="submit" class="login-btn">Unlock</button>
+            </form>
+            <p class="login-error" id="loginError">Incorrect password. Try again.</p>
+        </div>
+    </div>
+
+    <!-- Admin Content (Hidden by default) -->
+    <div class="admin-content" id="adminContent">
+        <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+        <div class="container">
+            <h1>📧 Export Waitlist Emails</h1>
+            <p class="subtitle">View and export all subscriber emails from Firebase</p>
+
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-value" id="totalCount">—</div>
+                    <div class="stat-label">Total Subscribers</div>
+                </div>
+            </div>
+
+            <div class="success-msg" id="successMsg"></div>
+
+            <div class="actions">
+                <button class="btn-primary" onclick="copyEmails()">📋 Copy All Emails</button>
+                <button class="btn-secondary" onclick="downloadCSV()">⬇️ Download CSV</button>
+                <button class="btn-secondary" onclick="downloadTXT()">📄 Download TXT</button>
+                <button class="btn-secondary" onclick="fetchEmails()">🔄 Refresh</button>
+            </div>
+
+            <div class="email-list">
+                <pre id="emailOutput"><span class="loading">Loading emails from Firebase...</span></pre>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js';
+        import { getFirestore, collection, getDocs, orderBy, query } from 'https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js';
+
+        // ===============================================
+        // 🔑 CHANGE THIS PASSWORD TO YOUR OWN!
+        // ===============================================
+        const ADMIN_PASSWORD = "$Spek5967$";
+        // ===============================================
+
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyD4hRlwhAO8NnNp1nbE9pelCPIBfyRO8mE",
+            authDomain: "web-base-e70aa.firebaseapp.com",
+            projectId: "web-base-e70aa",
+            storageBucket: "web-base-e70aa.firebasestorage.app",
+            messagingSenderId: "57843287792",
+            appId: "1:57843287792:web:186869e98329089b162435",
+            measurementId: "G-D3H398K242"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // Store emails globally
+        window.allEmails = [];
+
+        // Check if already logged in (session)
+        if (sessionStorage.getItem('adminAuth') === 'true') {
+            showAdminPanel();
+        }
+
+        // Handle login
+        document.getElementById('loginForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const password = document.getElementById('passwordInput').value;
+
+            if (password === ADMIN_PASSWORD) {
+                sessionStorage.setItem('adminAuth', 'true');
+                showAdminPanel();
+            } else {
+                document.getElementById('loginError').style.display = 'block';
+                document.getElementById('passwordInput').value = '';
+                document.getElementById('passwordInput').focus();
+            }
+        });
+
+        function showAdminPanel() {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('adminContent').style.display = 'block';
+            window.fetchEmails();
+        }
+
+        // Logout function
+        window.logout = function () {
+            sessionStorage.removeItem('adminAuth');
+            document.getElementById('adminContent').style.display = 'none';
+            document.getElementById('loginScreen').style.display = 'flex';
+            document.getElementById('passwordInput').value = '';
+            document.getElementById('loginError').style.display = 'none';
+        };
+
+        // Fetch emails from Firebase
+        window.fetchEmails = async function () {
+            const output = document.getElementById('emailOutput');
+            const countEl = document.getElementById('totalCount');
+
+            output.innerHTML = '<span class="loading">Loading emails from Firebase...</span>';
+
+            try {
+                const subscribersRef = collection(db, 'waitlist_subscribers');
+                const q = query(subscribersRef, orderBy('createdAt', 'desc'));
+                const snapshot = await getDocs(q);
+
+                window.allEmails = [];
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    if (data.email) {
+                        window.allEmails.push(data.email);
+                    }
+                });
+
+                countEl.textContent = window.allEmails.length;
+
+                if (window.allEmails.length === 0) {
+                    output.innerHTML = '<span class="loading">No subscribers yet. Emails will appear here once people sign up.</span>';
+                } else {
+                    output.textContent = window.allEmails.join('\n');
+                }
+            } catch (error) {
+                console.error('Error fetching emails:', error);
+                output.innerHTML = `<span class="error">Error: ${error.message}</span>`;
+                countEl.textContent = '—';
+            }
+        };
+
+        // Copy emails to clipboard
+        window.copyEmails = function () {
+            if (window.allEmails.length === 0) {
+                showMessage('No emails to copy');
+                return;
+            }
+            navigator.clipboard.writeText(window.allEmails.join('\n'));
+            showMessage(`Copied ${window.allEmails.length} emails to clipboard!`);
+        };
+
+        // Download as CSV
+        window.downloadCSV = function () {
+            if (window.allEmails.length === 0) {
+                showMessage('No emails to download');
+                return;
+            }
+            const csv = 'email\n' + window.allEmails.join('\n');
+            downloadFile(csv, 'waitlist-emails.csv', 'text/csv');
+            showMessage(`Downloaded ${window.allEmails.length} emails as CSV`);
+        };
+
+        // Download as TXT
+        window.downloadTXT = function () {
+            if (window.allEmails.length === 0) {
+                showMessage('No emails to download');
+                return;
+            }
+            downloadFile(window.allEmails.join('\n'), 'waitlist-emails.txt', 'text/plain');
+            showMessage(`Downloaded ${window.allEmails.length} emails as TXT`);
+        };
+
+        // Helper to download file
+        function downloadFile(content, filename, type) {
+            const blob = new Blob([content], { type });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Show success message
+        function showMessage(text) {
+            const msg = document.getElementById('successMsg');
+            msg.textContent = text;
+            msg.style.display = 'block';
+            setTimeout(() => { msg.style.display = 'none'; }, 3000);
+        }
+    </script>
+</body>
+
+</html>
